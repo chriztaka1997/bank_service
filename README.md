@@ -24,16 +24,39 @@ balance, err := bank.Balance(ctx, alice.ID)
 entries, err := bank.Statement(ctx, alice.ID) // ledger, oldest first
 ```
 
-`example_test.go` is a runnable walkthrough (`go test -run Example .`).
+### Demo
 
-Errors are package-level values in `domain`; check them with `errors.Is`:
-`ErrInvalidAmount`, `ErrInvalidOwner`, `ErrAccountNotFound`, `ErrInsufficientFunds`,
-`ErrSameAccount`, `ErrIdempotencyConflict`, `ErrRequestInProgress`, `ErrBalanceOverflow`.
+`go run ./cmd/demo` runs every operation (including a retried deposit that is applied once
+and a rejected overdraft), then prints each account's balance and ledger. Amounts are in cents.
+
+```
+rejected: insufficient funds
+Alice balance: 8500
+  +10000 -> 10000
+   +2500 -> 12500
+   -4000 -> 8500
+Bob balance: 8000
+   +5000 -> 5000
+   -1000 -> 4000
+   +4000 -> 8000
+```
+
+`example_test.go` runs the same steps as a Go example test. `go test` compares its printed
+output with the `// Output:` block and fails if they differ, so the demo can't drift out of
+date. It prints only PASS/FAIL, which is why the runnable demo exists.
+
+### Tests
 
 ```sh
 make test   # go test -race -count=1 ./...
 make vet
 ```
+
+### Errors
+
+Errors are package-level values in `domain`; check them with `errors.Is`:
+`ErrInvalidAmount`, `ErrInvalidOwner`, `ErrAccountNotFound`, `ErrInsufficientFunds`,
+`ErrSameAccount`, `ErrIdempotencyConflict`, `ErrRequestInProgress`, `ErrBalanceOverflow`.
 
 ## Design
 
