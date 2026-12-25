@@ -1,0 +1,7 @@
+test:
+	go test -race -count=1 ./...
+
+vet:
+	go vet ./...
+
+.PHONY: test vet
